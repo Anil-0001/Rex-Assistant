@@ -226,9 +226,21 @@
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
+                android:layout_marginEnd="8dp"
                 android:background="@drawable/chip_background"
                 android:text="🛡️ Safety Test"
                 android:textColor="@color/crimson_red"
+                android:textSize="12sp"
+                app:backgroundTint="@null" />
+
+            <Button
+                android:id="@+id/btnMemoryDashboard"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/chip_background"
+                android:text="📊 Memory"
+                android:textColor="@color/ember_orange"
                 android:textSize="12sp"
                 app:backgroundTint="@null" />
         </LinearLayout>

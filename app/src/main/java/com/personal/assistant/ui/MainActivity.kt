@@ -28,7 +28,10 @@ import com.personal.assistant.core.router.DeterministicRouter
 import com.personal.assistant.core.router.HybridOrchestrator
 import com.personal.assistant.core.voice.RexSpeechRecognizer
 import com.personal.assistant.core.voice.RexTextToSpeech
+import com.personal.assistant.data.database.RexDatabase
+import com.personal.assistant.data.repository.MemoryRepository
 import com.personal.assistant.databinding.ActivityMainBinding
+import com.personal.assistant.ui.memory.MemoryDashboardFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var router: DeterministicRouter
     private lateinit var orchestrator: HybridOrchestrator
     private lateinit var cloudBrain: GeminiCloudBrain
+    private lateinit var memoryRepository: MemoryRepository
 
     // Voice Engine Components (Phase 3)
     private lateinit var tts: RexTextToSpeech
@@ -67,6 +71,10 @@ class MainActivity : AppCompatActivity() {
         router = DeterministicRouter(executor)
         cloudBrain = GeminiCloudBrain()
         orchestrator = HybridOrchestrator(executor, router, cloudBrain)
+
+        // Phase 5: Initialize Memory Repository
+        val database = RexDatabase.getDatabase(this)
+        memoryRepository = MemoryRepository(database.commandMemoryDao())
 
         // Restore saved API Key
         val savedKey = prefs.getString("gemini_api_key", "") ?: ""
@@ -156,6 +164,11 @@ class MainActivity : AppCompatActivity() {
             handleResult(executor.requestClearDataSimulation())
         }
 
+        // Phase 5: Memory Dashboard Button
+        binding.btnMemoryDashboard?.setOnClickListener {
+            showMemoryDashboard()
+        }
+
         // Text command input (Keyboard Enter)
         binding.etCommand.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
@@ -223,9 +236,26 @@ class MainActivity : AppCompatActivity() {
         binding.tvStatus.setTextColor(getColor(R.color.ember_orange))
 
         val online = isNetworkConnected()
+        val startTime = System.currentTimeMillis()
 
         lifecycleScope.launch(Dispatchers.IO) {
             val result = orchestrator.process(command, online)
+            val executionTimeMs = System.currentTimeMillis() - startTime
+
+            // Phase 5: Log command to memory
+            memoryRepository.addCommand(
+                command = command,
+                commandType = "text_input",
+                result = when (result) {
+                    is ActionResult.Success -> result.message
+                    is ActionResult.Error -> result.reason
+                    else -> "Command processed"
+                },
+                success = result !is ActionResult.Error,
+                source = "TEXT",
+                executionTimeMs = executionTimeMs
+            )
+
             withContext(Dispatchers.Main) {
                 handleResult(result)
                 binding.tvStatus.postDelayed({
@@ -376,6 +406,14 @@ class MainActivity : AppCompatActivity() {
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         imm?.hideSoftInputFromWindow(binding.etCommand.windowToken, 0)
+    }
+
+    private fun showMemoryDashboard() {
+        val fragment = MemoryDashboardFragment()
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.cardResponse, fragment)
+            .addToBackStack(null)
+            .commit()
     }
 
     override fun onPause() {
