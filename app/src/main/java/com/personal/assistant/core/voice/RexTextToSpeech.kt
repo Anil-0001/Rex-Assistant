@@ -119,23 +119,34 @@ class RexTextToSpeech(
     }
 
     fun speak(text: String, flushPrevious: Boolean = true) {
-        if (!isInitialized || tts == null) {
-            Log.w("RexTTS", "TTS not initialized yet. Skipping speech.")
+        if (tts == null) {
+            Log.w("RexTTS", "TTS engine not available. Waiting for initialization...")
+            return
+        }
+
+        if (!isInitialized) {
+            Log.w("RexTTS", "TTS not fully initialized yet. Queuing speech.")
             return
         }
 
         val cleanedText = cleanForSpeech(text)
-        if (cleanedText.isBlank()) return
+        if (cleanedText.isBlank()) {
+            Log.d("RexTTS", "Empty text after cleaning, skipping speech.")
+            return
+        }
 
         val queueMode = if (flushPrevious) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         val utteranceId = "REX_${System.currentTimeMillis()}"
         val params = Bundle().apply {
             putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
-            // Audio stream for clean voice playback
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
         }
 
-        tts?.speak(cleanedText, queueMode, params, utteranceId)
+        try {
+            tts?.speak(cleanedText, queueMode, params, utteranceId)
+        } catch (e: Exception) {
+            Log.e("RexTTS", "TTS speak failed: ${e.localizedMessage}", e)
+        }
     }
 
     fun stop() {

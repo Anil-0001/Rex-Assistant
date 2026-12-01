@@ -20,7 +20,11 @@ class GeminiCloudBrain(private var apiKey: String = "") : RexCognitiveBrain {
         this.apiKey = key.trim()
     }
 
-    fun hasValidKey(): Boolean = apiKey.length >= 20
+    fun hasValidKey(): Boolean {
+        if (apiKey.length < 20) return false
+        if (!apiKey.startsWith("AIza")) return false
+        return true
+    }
 
     override suspend fun think(userPrompt: String, isOnline: Boolean): BrainDecision {
         if (!isOnline) {
@@ -204,15 +208,15 @@ class GeminiCloudBrain(private var apiKey: String = "") : RexCognitiveBrain {
         if (functionCallObj != null) {
             val toolName = functionCallObj.getString("name")
             val argsObj = functionCallObj.optJSONObject("args")
-            val queryArg = argsObj?.let {
-                val q = it.optString("query")
-                if (q.isNotEmpty()) q
-                else {
-                    val n = it.optString("name")
-                    if (n.isNotEmpty()) n
-                    else {
-                        val a = it.optString("app")
-                        if (a.isNotEmpty()) a else it.optString("appName")
+
+            val queryArg = argsObj?.let { args ->
+                val possibleKeys = listOf("query", "name", "app", "appName", "app_name", "value", "text")
+                possibleKeys.firstNotNullOfOrNull { key ->
+                    val value = args.optString(key, "").ifBlank { null }
+                    value
+                } ?: run {
+                    args.keys().asSequence().firstOrNull()?.let { firstKey ->
+                        args.optString(firstKey, "").ifBlank { null }
                     }
                 }
             }?.ifBlank { null }

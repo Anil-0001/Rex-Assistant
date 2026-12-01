@@ -99,15 +99,22 @@ class RexSpeechRecognizer(
     }
 
     fun stopListening() {
-        if (isListening) {
-            try {
+        try {
+            if (isListening && speechRecognizer != null) {
                 speechRecognizer?.stopListening()
-            } catch (ignored: Exception) {}
+            }
+        } catch (e: Exception) {
+            Log.w("RexSTT", "Error stopping listening: ${e.localizedMessage}")
+        } finally {
             isListening = false
             onListeningStateChanged(false)
+            try {
+                speechRecognizer?.destroy()
+            } catch (e: Exception) {
+                Log.w("RexSTT", "Error destroying recognizer: ${e.localizedMessage}")
+            }
+            speechRecognizer = null
         }
-        speechRecognizer?.destroy()
-        speechRecognizer = null
     }
 
     private fun getErrorMessage(errorCode: Int): String {

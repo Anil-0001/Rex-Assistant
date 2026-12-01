@@ -76,10 +76,10 @@ class HybridOrchestrator(
                 )
             }
             "launchAppByName" -> {
-                if (!argument.isNullOrBlank()) {
-                    executor.launchAppByName(argument)
+                if (argument.isNullOrBlank()) {
+                    ActionResult.Error("Brain called launchApp without specifying app name. Please say the app name clearly.")
                 } else {
-                    ActionResult.Error("Brain called launchApp without app name.")
+                    executor.launchAppByName(argument)
                 }
             }
             "requestClearDataSimulation" -> executor.requestClearDataSimulation()

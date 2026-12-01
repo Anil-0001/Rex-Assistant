@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
@@ -379,13 +380,29 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        speechRecognizer.stopListening()
-        tts.stop()
+        try {
+            speechRecognizer.stopListening()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Error stopping recognizer on pause: ${e.localizedMessage}")
+        }
+        try {
+            tts.stop()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Error stopping TTS on pause: ${e.localizedMessage}")
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        speechRecognizer.stopListening()
-        tts.shutdown()
+        try {
+            speechRecognizer.stopListening()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Error stopping speech recognizer: ${e.localizedMessage}")
+        }
+        try {
+            tts.shutdown()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Error shutting down TTS: ${e.localizedMessage}")
+        }
     }
 }
