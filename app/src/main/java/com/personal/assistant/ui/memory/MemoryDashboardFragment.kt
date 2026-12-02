@@ -65,6 +65,8 @@ class MemoryDashboardFragment : Fragment() {
     private fun setupClickListeners(view: View) {
         view.findViewById<View>(R.id.btnCloseMemory).setOnClickListener {
             parentFragmentManager.popBackStack()
+            view.rootView.findViewById<android.view.View>(R.id.fragmentMemoryContainer)?.visibility = android.view.View.GONE
+            view.rootView.findViewById<android.view.View>(R.id.cardResponse)?.visibility = android.view.View.VISIBLE
         }
 
         view.findViewById<View>(R.id.btnClearAllMemory).setOnClickListener {

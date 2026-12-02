@@ -48,7 +48,7 @@
                 android:contentDescription="Delete"
                 android:src="@android:drawable/ic_menu_delete"
                 android:scaleType="centerInside"
-                android:tint="@color/status_red" />
+                app:tint="@color/status_red" />
         </LinearLayout>
 
         <LinearLayout

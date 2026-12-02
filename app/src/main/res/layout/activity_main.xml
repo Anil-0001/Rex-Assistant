@@ -45,7 +45,7 @@
             android:background="@drawable/chip_background"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
-            android:text="PHASE 5 • MEMORY"
+            android:text="PHASE 6 • SLM"
             android:textColor="@color/ember_orange"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -93,6 +93,18 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/orbContainer" />
+
+    <!-- Fragment Container for Memory Dashboard -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragmentMemoryContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginVertical="14dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/quickActionsScroll"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvStatus" />
 
     <!-- Live Intelligence Response Card -->
     <LinearLayout

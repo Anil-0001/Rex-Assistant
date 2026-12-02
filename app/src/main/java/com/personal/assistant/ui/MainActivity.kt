@@ -409,9 +409,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showMemoryDashboard() {
+        binding.fragmentMemoryContainer.visibility = android.view.View.VISIBLE
+        binding.cardResponse.visibility = android.view.View.GONE
+
         val fragment = MemoryDashboardFragment()
         supportFragmentManager.beginTransaction()
-            .replace(R.id.cardResponse, fragment)
+            .replace(R.id.fragmentMemoryContainer, fragment)
             .addToBackStack(null)
             .commit()
     }
