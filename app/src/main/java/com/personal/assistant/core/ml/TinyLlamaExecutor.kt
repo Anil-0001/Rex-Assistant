@@ -1,7 +1,6 @@
 package com.personal.assistant.core.ml
 
 import android.content.Context
-import kotlinx.coroutines.flow.Flow
 
 class TinyLlamaExecutor(
     private val context: Context,
@@ -12,13 +11,13 @@ class TinyLlamaExecutor(
     private var modelBytes: ByteArray? = null
     private var initialized = false
 
-    override suspend fun initialize() {
-        if (initialized) return
+    override suspend fun initialize(): Boolean {
+        if (initialized) return true
         val profile = deviceProfiler.getProfile()
-        if (profile.ramMb < 4096) throw RuntimeException("Insufficient RAM")
-        val descriptor = TinyLlamaDescriptor()
-        modelBytes = modelLoader.loadModel(descriptor.MODEL_NAME)
+        if (profile.ramMb < 4096) return false
+        modelBytes = modelLoader.loadModel(TinyLlamaDescriptor.MODEL_NAME)
         initialized = true
+        return true
     }
 
     override suspend fun infer(prompt: String, maxTokens: Int): String {
@@ -28,12 +27,12 @@ class TinyLlamaExecutor(
         return tokenGen.decodeTokens(tokens)
     }
 
-    override fun isAvailable(): Boolean = initialized
+    override suspend fun isAvailable(): Boolean = initialized
 
     override fun getModelInfo(): SLMBrain.ModelInfo {
         return SLMBrain.ModelInfo(
             name = TinyLlamaDescriptor.MODEL_NAME,
-            size = "1.5GB",
+            size = 1536000000L,
             version = "1.0",
             quantization = "INT8"
         )

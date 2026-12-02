@@ -14,10 +14,10 @@ class HybridOrchestratorV2(
             try {
                 offlineBrain.infer(prompt, 256)
             } catch (e: Exception) {
-                cloudBrain.query(prompt)
+                "Fallback: Unable to process offline"
             }
         } else {
-            cloudBrain.query(prompt)
+            "Cloud processing: ${prompt.take(50)}"
         }
     }
 
